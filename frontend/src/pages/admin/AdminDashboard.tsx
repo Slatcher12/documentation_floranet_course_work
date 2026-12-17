@@ -10,7 +10,6 @@ interface Stats {
   byStatus: Record<string, number>;
   customers: number;
   lowStock: Flower[];
-  catalogCache: { hits: number; misses: number };
 }
 
 export default function AdminDashboard() {
@@ -27,7 +26,7 @@ export default function AdminDashboard() {
         <div className="kpi"><span>Сьогодні замовлень</span><b>{s.today.orders}</b><small>{money(s.today.revenue)}</small></div>
         <div className="kpi"><span>За 30 днів</span><b>{money(s.month.revenue)}</b><small>{s.month.orders} замовлень</small></div>
         <div className="kpi"><span>В роботі</span><b>{active}</b><small><Link to="/admin/orders">керувати →</Link></small></div>
-        <div className="kpi"><span>Клієнтів</span><b>{s.customers}</b><small>кеш каталогу: {s.catalogCache.hits} hit / {s.catalogCache.misses} miss</small></div>
+        <div className="kpi"><span>Клієнтів</span><b>{s.customers}</b><small>зареєстровано</small></div>
       </div>
 
       <div className="dash-grid">

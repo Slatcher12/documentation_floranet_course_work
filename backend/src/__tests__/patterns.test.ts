@@ -4,13 +4,12 @@ import { CustomBouquetBuilder } from '../domain/bouquet/CustomBouquetBuilder';
 import { DeliveryStrategyFactory } from '../domain/delivery/DeliveryStrategy';
 import { EventBus } from '../domain/events/EventBus';
 import { LoyaltyCardFactory } from '../domain/loyalty/LoyaltyCard';
-import { getEventOfferFactory } from '../domain/offers/EventOfferFactory';
+import { getEventOffer } from '../domain/offers/eventOffers';
 import { stateOf } from '../domain/order/states/OrderState';
-import { buildCheckoutValidationChain } from '../domain/order/validation/OrderValidator';
+import { validateCheckout } from '../domain/order/validation/validateCheckout';
 import { BouquetProduct, decorateWithOptions } from '../domain/pricing/PricedProduct';
 import { Flower, ProductOption } from '../domain/types';
-import { CachedBouquetRepositoryProxy } from '../infrastructure/repositories/CachedBouquetRepositoryProxy';
-import { SmsChannelAdapter } from '../infrastructure/notifications/channels';
+import { SmsChannel } from '../infrastructure/notifications/channels';
 
 const flower = (id: number, price: number, kind: Flower['kind'] = 'flower'): Flower => ({
   id, name: `F${id}`, kind, color: '#ffffff', price, stock: 100, active: true,
@@ -94,7 +93,7 @@ describe('State', () => {
   });
 });
 
-describe('Chain of Responsibility', () => {
+describe('Checkout validation', () => {
   const draft = () => ({
     lines: [{ name: 'B', quantity: 1, composition: [{ flowerId: 1, name: 'Т', color: '#f00', quantity: 5, unitPrice: 10 }] }],
     salon: { id: 1, name: 'S', address: 'A', phone: null, openHours: null, active: true },
@@ -107,11 +106,11 @@ describe('Chain of Responsibility', () => {
     stockLookup: () => 10,
   });
 
-  it('passes a valid draft', () => expect(() => buildCheckoutValidationChain().validate(draft())).not.toThrow());
+  it('passes a valid draft', () => expect(() => validateCheckout(draft())).not.toThrow());
   it('stops on missing address', () =>
-    expect(() => buildCheckoutValidationChain().validate({ ...draft(), deliveryAddress: null })).toThrow(/адресу/));
+    expect(() => validateCheckout({ ...draft(), deliveryAddress: null })).toThrow(/адресу/));
   it('stops on insufficient stock', () =>
-    expect(() => buildCheckoutValidationChain().validate({ ...draft(), stockLookup: () => 2 })).toThrow(/Недостатньо/));
+    expect(() => validateCheckout({ ...draft(), stockLookup: () => 2 })).toThrow(/Недостатньо/));
 });
 
 describe('Observer + Singleton', () => {
@@ -129,32 +128,18 @@ describe('Observer + Singleton', () => {
   });
 });
 
-describe('Abstract Factory', () => {
-  it('produces a consistent family of offers per event', () => {
-    const funeral = getEventOfferFactory('funeral');
-    expect(funeral.createDecor().optionCodes).toContain('ribbon-mourning');
-    expect(funeral.createGreeting().optionCode).toBe('card-mourning');
-    expect(getEventOfferFactory('unknown').eventCode).toBe('universal');
+describe('Event offers', () => {
+  it('returns matching recommendations per event', () => {
+    const funeral = getEventOffer('funeral');
+    expect(funeral.decor.optionCodes).toContain('ribbon-mourning');
+    expect(funeral.greeting.optionCode).toBe('card-mourning');
+    expect(getEventOffer('unknown').eventCode).toBe('universal');
   });
 });
 
-describe('Proxy', () => {
-  it('caches repository calls until invalidated', () => {
-    let calls = 0;
-    const real = { findAll: () => (calls++, []), findById: () => undefined };
-    const proxy = new CachedBouquetRepositoryProxy(real, 60_000);
-    proxy.findAll();
-    proxy.findAll();
-    expect(calls).toBe(1);
-    proxy.invalidate();
-    proxy.findAll();
-    expect(calls).toBe(2);
-  });
-});
-
-describe('Adapter', () => {
-  it('normalizes Ukrainian phone numbers to E.164', () => {
-    expect(SmsChannelAdapter.toE164('067 123 45 67')).toBe('+380671234567');
-    expect(SmsChannelAdapter.toE164('+38 (067) 123-45-67')).toBe('+380671234567');
+describe('SMS channel', () => {
+  it('normalizes Ukrainian phone numbers to +380 format', () => {
+    expect(SmsChannel.toE164('067 123 45 67')).toBe('+380671234567');
+    expect(SmsChannel.toE164('+38 (067) 123-45-67')).toBe('+380671234567');
   });
 });

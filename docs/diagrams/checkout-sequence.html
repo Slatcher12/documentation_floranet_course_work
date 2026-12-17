@@ -4,7 +4,7 @@
 <body><div id="diagram"></div>
 <script>
 // Діаграма послідовності "Оформлення замовлення" (POST /api/orders)
-const P = ['Клієнт (SPA)', 'Router /orders', 'OrderFacade', 'PricingService', 'LoyaltyCard\n(Strategy)', 'DeliveryStrategy', 'Validation chain', 'Repositories / DB', 'EventBus', 'Observers'];
+const P = ['Клієнт (SPA)', 'Router /orders', 'OrderService', 'PricingService', 'LoyaltyCard\n(Strategy)', 'DeliveryStrategy', 'validateCheckout', 'Repositories / DB', 'EventBus', 'Observers'];
 const M = [
   [0, 1, 'POST /api/orders {items, salonId, deliveryMethod, useBonus}'],
   [1, 1, 'authenticate(JWT) + checkoutSchema.parse()'],
@@ -14,13 +14,12 @@ const M = [
   [3, 2, 'lines[], subtotal', true],
   [2, 4, 'LoyaltyCardFactory.create(type).calculateDiscount()'],
   [2, 5, 'DeliveryStrategyFactory.create(m).calculateCost()'],
-  [2, 6, 'validate(draft): NotEmpty→Salon→Address→Date→Bonus→Stock'],
+  [2, 6, 'validateCheckout(draft): кошик, салон, адреса, дата, бонуси, склад'],
   [6, 2, 'ok / DomainError', true],
   [2, 7, 'transaction: списати склад і бонуси, orders.create()'],
   [7, 2, 'Order {status: new}', true],
   [2, 8, "publish({type: 'order.created', order})"],
-  [8, 9, 'NotificationService → InApp / Email / SMS (Adapter)'],
-  [8, 9, 'CatalogService.invalidate() (Proxy-кеш)'],
+  [8, 9, 'NotificationService → InApp / Email / SMS'],
   [2, 1, 'Order', true],
   [1, 0, '201 Created + JSON замовлення', true],
 ];
@@ -30,7 +29,7 @@ let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><def
 s += `<text x="20" y="28" font-size="20" font-weight="700" font-family="Segoe UI">Діаграма послідовності: оформлення замовлення</text>`;
 P.forEach((p, i) => {
   const lines = p.split('\n');
-  s += `<rect x="${x(i) - colW / 2 + 8}" y="${topY}" width="${colW - 16}" height="44" rx="4" fill="${i === 2 ? '#ef9a9a' : i === 8 || i === 9 ? '#a5d6a7' : i === 6 ? '#ffab91' : i === 4 || i === 5 ? '#90caf9' : '#fde4ec'}" stroke="#333"/>`;
+  s += `<rect x="${x(i) - colW / 2 + 8}" y="${topY}" width="${colW - 16}" height="44" rx="4" fill="${i === 8 || i === 9 ? '#a5d6a7' : i === 4 || i === 5 ? '#90caf9' : '#fde4ec'}" stroke="#333"/>`;
   lines.forEach((l, k) => (s += `<text class="lt" x="${x(i)}" y="${topY + 20 + k * 15 - (lines.length - 1) * 7}" text-anchor="middle" font-weight="600">${l}</text>`));
   s += `<line x1="${x(i)}" y1="${topY + 44}" x2="${x(i)}" y2="${H - 20}" stroke="#777" stroke-dasharray="5 4"/>`;
 });

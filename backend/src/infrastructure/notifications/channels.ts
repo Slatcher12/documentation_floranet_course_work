@@ -10,7 +10,7 @@ export interface NotificationMessage {
   message: string;
 }
 
-/** Цільовий інтерфейс (Target) для всіх каналів сповіщень. */
+/** Спільний інтерфейс каналів сповіщень. */
 export interface NotificationChannel {
   readonly name: string;
   /** Чи хоче/може користувач отримувати повідомлення цим каналом. */
@@ -35,36 +35,13 @@ function appendOutbox(file: string, record: unknown): void {
   fs.appendFileSync(path.join(config.outboxDir, file), JSON.stringify(record) + '\n', 'utf8');
 }
 
-// ---------------------------------------------------------------------------
-// "Сторонні" SDK з несумісними інтерфейсами (Adaptee). У реальному проєкті це
-// були б бібліотеки SMS-шлюзу та поштового сервісу; тут — імітації, що пишуть
-// повідомлення у data/outbox/*.jsonl, щоб їх можна було переглянути.
-// ---------------------------------------------------------------------------
-
-export class LegacySmsGateway {
-  /** Приймає номер у форматі E.164 та текст латиницею/кирилицею до 160 символів. */
-  transmit(payload: { msisdn: string; body: string; sender: string }): { code: number; id: string } {
-    const id = `sms-${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-    appendOutbox('sms.jsonl', { id, at: new Date().toISOString(), ...payload });
-    return { code: 200, id };
-  }
-}
-
-export class SimpleMailClient {
-  deliver(envelope: { to: string[]; subject: string; html: string; from: string }): Promise<string> {
-    const id = `mail-${Date.now()}`;
-    appendOutbox('mail.jsonl', { id, at: new Date().toISOString(), ...envelope });
-    return Promise.resolve(id);
-  }
-}
-
 /**
- * GoF Adapter — пристосовує API SMS-шлюзу до інтерфейсу `NotificationChannel`.
- * Нормалізує номер телефону до E.164 і обрізає текст до 160 символів.
+ * SMS-канал. Номер нормалізується до формату +380…, текст обрізається до 160 символів.
+ * Реальний SMS-провайдер не підключено: повідомлення записується у data/outbox/sms.jsonl.
  */
-export class SmsChannelAdapter implements NotificationChannel {
+export class SmsChannel implements NotificationChannel {
   readonly name = 'sms';
-  constructor(private readonly gateway: LegacySmsGateway, private readonly sender = 'FloraNet') {}
+  constructor(private readonly sender = 'FloraNet') {}
 
   supports(user: User): boolean {
     return user.notifySms && !!user.phone;
@@ -72,8 +49,7 @@ export class SmsChannelAdapter implements NotificationChannel {
 
   send(user: User, msg: NotificationMessage): void {
     const body = `${msg.title}. ${msg.message}`.slice(0, 160);
-    const result = this.gateway.transmit({ msisdn: SmsChannelAdapter.toE164(user.phone!), body, sender: this.sender });
-    if (result.code !== 200) throw new Error(`SMS gateway error ${result.code}`);
+    appendOutbox('sms.jsonl', { at: new Date().toISOString(), to: SmsChannel.toE164(user.phone!), sender: this.sender, body });
   }
 
   static toE164(phone: string): string {
@@ -84,10 +60,10 @@ export class SmsChannelAdapter implements NotificationChannel {
   }
 }
 
-/** GoF Adapter — пристосовує асинхронний поштовий клієнт до `NotificationChannel`. */
-export class EmailChannelAdapter implements NotificationChannel {
+/** E-mail канал. Лист записується у data/outbox/mail.jsonl замість реальної відправки. */
+export class EmailChannel implements NotificationChannel {
   readonly name = 'email';
-  constructor(private readonly client: SimpleMailClient, private readonly from = 'no-reply@floranet.local') {}
+  constructor(private readonly from = 'no-reply@floranet.local') {}
 
   supports(user: User): boolean {
     return user.notifyEmail;
@@ -95,6 +71,6 @@ export class EmailChannelAdapter implements NotificationChannel {
 
   send(user: User, msg: NotificationMessage): void {
     const html = `<h2>${msg.title}</h2><p>${msg.message}</p><p>— FloraNet 🌸</p>`;
-    this.client.deliver({ to: [user.email], subject: msg.title, html, from: this.from }).catch((e) => console.error('[mail]', e));
+    appendOutbox('mail.jsonl', { at: new Date().toISOString(), from: this.from, to: user.email, subject: msg.title, html });
   }
 }

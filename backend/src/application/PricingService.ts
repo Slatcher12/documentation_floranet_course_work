@@ -3,7 +3,7 @@ import { BouquetComponent } from '../domain/bouquet/BouquetComponent';
 import { CustomBouquetBuilder } from '../domain/bouquet/CustomBouquetBuilder';
 import { BouquetProduct, decorateWithOptions } from '../domain/pricing/PricedProduct';
 import { CompositionLine, DomainError, round2 } from '../domain/types';
-import { FlowerRepository, IBouquetRepository, OptionRepository, SettingsRepository } from '../infrastructure/repositories/CatalogRepositories';
+import { BouquetRepository, FlowerRepository, OptionRepository, SettingsRepository } from '../infrastructure/repositories/CatalogRepositories';
 
 /** Позиція кошика, як її надсилає клієнт. Ціни клієнта ніколи не використовуються. */
 export type CartLineInput =
@@ -40,7 +40,7 @@ export interface PricedLine {
  */
 export class PricingService {
   constructor(
-    private readonly bouquets: IBouquetRepository,
+    private readonly bouquets: BouquetRepository,
     private readonly flowers: FlowerRepository,
     private readonly options: OptionRepository,
     private readonly settings: SettingsRepository,

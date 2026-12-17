@@ -141,7 +141,7 @@ export function seed(): void {
 }
 
 /**
- * Історичні замовлення створюються через справжній OrderFacade (з подіями,
+ * Історичні замовлення створюються через справжній OrderService (з подіями,
  * списанням складу, нарахуванням бонусів), після чого їм зсувається дата.
  */
 export function seedOrderHistory(container: import('../../container').Container): void {

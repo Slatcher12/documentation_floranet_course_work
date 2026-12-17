@@ -32,7 +32,7 @@ export default function AdminPromotions() {
       <h2>Розсилки та акції</h2>
       <p className="muted">
         Повідомлення публікується як доменна подія <code>promotion.published</code>; спостерігач NotificationService доставляє його всім клієнтам у
-        кабінет, а також e-mail/SMS (через адаптери) згідно з їхніми налаштуваннями.
+        кабінет, а також e-mail/SMS згідно з їхніми налаштуваннями.
       </p>
       <div className="chips">
         {TEMPLATES.map((t) => (

@@ -10,7 +10,7 @@ import { Database } from '../infrastructure/db/Database';
 import { seed } from '../infrastructure/db/seed';
 
 /** Інтеграційний тест фасаду замовлень на in-memory БД. */
-describe('OrderFacade (integration)', () => {
+describe('OrderService (integration)', () => {
   let c: Container;
   const OLENA = 2; // gold
   const ANDRIY = 3; // bonus
@@ -68,7 +68,7 @@ describe('OrderFacade (integration)', () => {
     expect(c.repos.notifications.findByUser(OLENA)[0].type).toBe('news');
   });
 
-  it('builds reports via the template method', () => {
+  it('builds reports for a period', () => {
     c.orders.placeOrder(ANDRIY, { items: [{ kind: 'catalog', bouquetId: 6, quantity: 1 }], salonId: 1, deliveryMethod: 'pickup' });
     const r = c.reports.run('top-bouquets', {});
     expect(r.rows[0].name).toBe('Пристрасть');

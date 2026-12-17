@@ -68,7 +68,7 @@ export default function CartPage() {
     return () => clearTimeout(t);
   }, [items, user, form.deliveryMethod, form.useBonus, lines.length]);
 
-  // Шаблони привітань від фабрики події (Abstract Factory).
+  // Шаблони привітань, рекомендовані для події.
   useEffect(() => {
     api.get<EventOffer>(`/events/${quote?.eventCode ?? 'universal'}/offer`).then((o) => setGreetings(o.greeting.texts)).catch(() => {});
   }, [quote?.eventCode]);

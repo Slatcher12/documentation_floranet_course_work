@@ -9,5 +9,4 @@ export const config = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN ?? '7d',
   dbFile: process.env.DB_FILE ?? path.resolve(__dirname, '../../data/floranet.db'),
   outboxDir: process.env.OUTBOX_DIR ?? path.resolve(__dirname, '../../data/outbox'),
-  catalogCacheTtlMs: Number(process.env.CATALOG_CACHE_TTL_MS ?? 60_000),
 };

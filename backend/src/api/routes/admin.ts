@@ -35,7 +35,6 @@ export function adminRoutes(c: Container): Router {
         byStatus: c.repos.orders.countByStatus(),
         customers: c.repos.users.findAll('customer').length,
         lowStock,
-        catalogCache: c.catalog.cacheStats(),
       });
     }),
   );

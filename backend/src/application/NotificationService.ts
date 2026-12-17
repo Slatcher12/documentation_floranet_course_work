@@ -7,8 +7,6 @@ import { UserRepository } from '../infrastructure/repositories/UserRepository';
 /**
  * GoF Observer (ConcreteObserver) — реагує на доменні події і розсилає
  * повідомлення користувачам усіма доступними каналами (in-app, e-mail, SMS).
- *
- * Канали підключені через Adapter, тож сервіс не залежить від конкретних SDK (DIP).
  */
 export class NotificationService implements EventSubscriber {
   constructor(private readonly users: UserRepository, private readonly channels: NotificationChannel[]) {}

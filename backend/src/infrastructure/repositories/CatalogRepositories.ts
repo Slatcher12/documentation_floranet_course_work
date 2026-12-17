@@ -73,13 +73,7 @@ export interface BouquetFilter {
   includeInactive?: boolean;
 }
 
-/** Інтерфейс репозиторію букетів — його реалізують і справжній репозиторій, і Proxy з кешем. */
-export interface IBouquetRepository {
-  findAll(filter?: BouquetFilter): Bouquet[];
-  findById(id: number): Bouquet | undefined;
-}
-
-export class BouquetRepository extends BaseRepository implements IBouquetRepository {
+export class BouquetRepository extends BaseRepository {
   private mapBouquet(r: any): Bouquet {
     const items = this.db
       .prepare(
