@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>FloraNet — схема БД</title><link rel="stylesheet" href="uml.css"></head>
+<body><div id="diagram"></div><script src="uml.js"></script>
+<script>
+const T = (id, name, cols, x, y, w = 230) => ({ id, cls: 'table', name, attrs: cols, x, y, w });
+renderDiagram({
+  width: 1500, height: 900,
+  title: 'Схема бази даних SQLite (ER-діаграма)',
+  nodes: [
+    T('users', 'users', ['PK id', 'email UNIQUE', 'password_hash', 'full_name, phone, address', "role ∈ {customer, admin}", "card_type ∈ {bonus, gold, social}", 'bonus_balance, total_spent', 'notify_email, notify_sms', 'created_at'], 30, 60, 260),
+    T('notifications', 'notifications', ['PK id', 'FK user_id → users', 'type, title, message', 'is_read, created_at'], 30, 420),
+    T('salons', 'salons', ['PK id', 'name, address, phone', 'open_hours, active'], 30, 620),
+    T('orders', 'orders', ['PK id', 'FK user_id → users', 'FK salon_id → salons', 'FK event_code → events', 'status', 'delivery_method, delivery_address', 'delivery_date, recipient_*', 'greeting_text, card_type', 'subtotal, discount, bonus_used', 'delivery_cost, total, bonus_earned', 'created_at, updated_at'], 400, 60, 280),
+    T('history', 'order_status_history', ['PK id', 'FK order_id → orders', 'status, note, changed_at'], 400, 470, 260),
+    T('items', 'order_items', ['PK id', 'FK order_id → orders', 'FK bouquet_id → bouquets (NULL)', 'is_custom, name, description', 'composition_json', 'options_json', 'unit_price, quantity, line_total'], 780, 60, 270),
+    T('bouquets', 'bouquets', ['PK id', 'name, description', 'FK event_code → events', 'work_fee, image_url', 'is_new, active, created_at'], 780, 400, 250),
+    T('bitems', 'bouquet_items', ['PK,FK bouquet_id → bouquets', 'PK,FK flower_id → flowers', 'quantity'], 780, 650, 260),
+    T('events', 'events', ['PK code', 'title, description, icon'], 1170, 400, 220),
+    T('flowers', 'flowers', ['PK id', 'name', "kind ∈ {flower, greenery}", 'color, price, stock, active'], 1170, 620, 250),
+    T('options', 'options', ['PK id', 'code UNIQUE', "kind ∈ {packaging, ribbon, card, extra}", 'name, price, active'], 1170, 60, 290),
+    T('settings', 'settings', ['PK key', 'value'], 1170, 250, 200),
+  ],
+  edges: [
+    ['notifications', 'users', 'assoc', 'N : 1'],
+    ['orders', 'users', 'assoc', 'N : 1'],
+    ['orders', 'salons', 'assoc', 'N : 1'],
+    ['history', 'orders', 'compose', '', {}],
+    ['items', 'orders', 'compose', 'N : 1'],
+    ['items', 'bouquets', 'assoc', '0..1'],
+    ['bitems', 'bouquets', 'compose'],
+    ['bitems', 'flowers', 'assoc', 'N : 1'],
+    ['bouquets', 'events', 'assoc', 'N : 0..1'],
+    ['orders', 'events', 'assoc', '', { dy1: 60 }],
+  ],
+});
+</script></body></html>

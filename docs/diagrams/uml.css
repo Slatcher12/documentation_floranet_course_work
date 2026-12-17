@@ -1,0 +1,26 @@
+body { margin: 0; background: #fff; font-family: 'Segoe UI', Arial, sans-serif; }
+#diagram { position: relative; background: #fff; }
+#diagram > svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
+.node { box-sizing: border-box; position: absolute; border: 1.3px solid #333; border-radius: 3px; font-size: 11.5px; background: #fff; box-shadow: 2px 2px 0 rgba(0,0,0,.08); z-index: 1; }
+.node .head { text-align: center; padding: 4px 6px; border-bottom: 1px solid #333; }
+.node .stereo { font-size: 10px; color: #333; }
+.node .name { font-weight: 700; font-size: 12.5px; }
+.node .name.abstract { font-style: italic; }
+.node .sec { padding: 3px 6px; border-bottom: 1px solid #333; font-family: Consolas, monospace; font-size: 10.5px; line-height: 1.35; white-space: nowrap; }
+.node .sec:last-child { border-bottom: 0; }
+.elabel { font-size: 10.5px; fill: #333; font-family: 'Segoe UI', Arial; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+.title { position: absolute; left: 20px; top: 10px; font-size: 20px; font-weight: 700; }
+.legend { position: absolute; border: 1px solid #999; background: #fff; padding: 10px 14px; font-size: 12px; z-index: 2; line-height: 1.7; }
+.legend span { display: inline-block; width: 26px; height: 12px; border: 1px solid #333; margin-right: 8px; vertical-align: middle; }
+/* use case / інші типи вузлів */
+.node.usecase { border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px 14px; font-size: 12px; background: #fdf6f8; }
+.node.actor { border: 0; box-shadow: none; background: transparent; text-align: center; font-size: 13px; font-weight: 600; }
+.node.boundary { border: 2px solid #555; background: transparent; box-shadow: none; z-index: 0; border-radius: 6px; }
+.node.boundary .btitle { position: absolute; top: 6px; left: 12px; font-weight: 700; font-size: 15px; }
+.node.layer { border-radius: 10px; padding: 10px; z-index: 0; box-shadow: none; }
+.node.layer .ltitle { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+.node.box { border-radius: 8px; padding: 8px 10px; text-align: center; font-size: 12px; }
+.node.state { border-radius: 16px; padding: 10px 14px; text-align: center; font-size: 13px; font-weight: 600; background: #f3e5f5; }
+.node.dot { border-radius: 50%; background: #222; }
+.node.dotend { border-radius: 50%; background: #fff; border: 3px solid #222; box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 10px #222; }
+.node.table .head { background: #fde4ec; }

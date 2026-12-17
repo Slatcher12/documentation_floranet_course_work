@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>FloraNet — діаграма класів</title>
+<link rel="stylesheet" href="uml.css"></head>
+<body><div id="diagram"></div>
+<script src="uml.js"></script>
+<script>
+const C = {
+  SING: '#f8bbd0', FM: '#d7b899', AF: '#b39ddb', BUILD: '#ffb74d', COMP: '#80deea', DEC: '#e6ee9c', FAC: '#ef9a9a',
+  PROXY: '#b0bec5', OBS: '#a5d6a7', ADAP: '#ffe082', STRAT: '#90caf9', STATE: '#e1bee7', COR: '#ffab91', TM: '#fff59d',
+};
+const SING_OBS = 'linear-gradient(180deg, #f8bbd0 0%, #f8bbd0 35%, #a5d6a7 65%)';
+renderDiagram({
+  width: 2700, height: 1940,
+  title: 'FloraNet — діаграма класів системи (кольором позначено GoF-патерни)',
+  nodes: [
+    // ---------- Composite ----------
+    { id: 'BC', name: 'BouquetComponent', stereo: 'interface', x: 40, y: 70, w: 230, color: C.COMP, methods: ['+name: string', '+getPrice(): number', '+countStems(): number', '+flatten(): CompositionLine[]'] },
+    { id: 'FS', name: 'FlowerStem', x: 20, y: 300, w: 200, color: C.COMP, attrs: ['+flowerId, name, color', '+unitPrice, quantity'], methods: ['+getPrice()', '+flatten()'] },
+    { id: 'AR', name: 'Arrangement', x: 250, y: 300, w: 220, color: C.COMP, attrs: ['-children: BouquetComponent[]', '+workFee: number'], methods: ['+add(c) / remove(c)', '+getPrice() = Σchildren + fee', '+flatten()'] },
+    // ---------- Builder ----------
+    { id: 'CB', name: 'CustomBouquetBuilder', x: 330, y: 70, w: 250, color: C.BUILD, attrs: ['-stems: Map<id, qty>', '-eventCode, assemblyFee'], methods: ['+withName() / forEvent()', '+withAssemblyFee() / withNote()', '+addFlower(id, qty)', '+build(): Arrangement'] },
+    // ---------- Decorator ----------
+    { id: 'PP', name: 'PricedProduct', stereo: 'interface', x: 40, y: 560, w: 230, color: C.DEC, methods: ['+getPrice(): number', '+getDescription(): string', '+getOptions(): Option[]'] },
+    { id: 'BP', name: 'BouquetProduct', x: 20, y: 770, w: 190, color: C.DEC, attrs: ['-bouquet: BouquetComponent'] },
+    { id: 'PD', name: 'ProductDecorator', stereo: 'abstract', abstract: true, x: 250, y: 770, w: 230, color: C.DEC, attrs: ['#wrapped: PricedProduct', '#option: ProductOption'], methods: ['+getPrice() = wrapped + extra', '#label()'] },
+    { id: 'D1', name: 'PackagingDecorator', x: 20, y: 990, w: 150, color: C.DEC },
+    { id: 'D2', name: 'RibbonDecorator', x: 185, y: 990, w: 130, color: C.DEC },
+    { id: 'D3', name: 'GreetingCardDecorator', x: 330, y: 990, w: 170, color: C.DEC },
+    { id: 'D4', name: 'ExtraDecorator', x: 515, y: 990, w: 120, color: C.DEC },
+    // ---------- Proxy ----------
+    { id: 'IBR', name: 'IBouquetRepository', stereo: 'interface', x: 40, y: 1190, w: 230, color: C.PROXY, methods: ['+findAll(filter): Bouquet[]', '+findById(id): Bouquet'] },
+    { id: 'BR', name: 'BouquetRepository', x: 20, y: 1400, w: 200, color: C.PROXY, methods: ['+findAll() / findById()', '+save() / deactivate()'] },
+    { id: 'CP', name: 'CachedBouquetRepositoryProxy', x: 260, y: 1400, w: 270, color: C.PROXY, attrs: ['-real: IBouquetRepository', '-listCache, itemCache, ttlMs'], methods: ['+findAll() / findById()', '+invalidate()'] },
+    { id: 'REPO', name: 'UserRepository, FlowerRepository, OrderRepository, SalonRepository, OptionRepository, NotificationRepository, SettingsRepository', stereo: 'Pure Fabrication', x: 20, y: 1640, w: 560 },
+    // ---------- Centre: services ----------
+    { id: 'PS', name: 'PricingService', x: 690, y: 70, w: 250, attrs: ['-bouquets: IBouquetRepository'], methods: ['+priceLine(input): PricedLine', '+priceCart(lines)'] },
+    { id: 'OF', name: 'OrderFacade', stereo: 'facade', x: 1000, y: 70, w: 300, color: C.FAC, attrs: ['-pricing, orders, users, salons, flowers', '-bus: EventBus'], methods: ['+quote(userId, input): CheckoutQuote', '+placeOrder(userId, input): Order', '+advance(orderId): Order', '+cancel(orderId, actor): Order'] },
+    // ---------- Chain of Responsibility ----------
+    { id: 'OV', name: 'OrderValidator', stereo: 'abstract', abstract: true, x: 760, y: 400, w: 240, color: C.COR, attrs: ['-nextHandler: OrderValidator'], methods: ['+setNext(h): OrderValidator', '+validate(draft)', '#check(draft) {abstract}'] },
+    { id: 'V1', name: 'NotEmptyValidator', x: 640, y: 620, w: 140, color: C.COR },
+    { id: 'V2', name: 'SalonValidator', x: 795, y: 620, w: 120, color: C.COR },
+    { id: 'V3', name: 'DeliveryAddressValidator', x: 930, y: 620, w: 180, color: C.COR },
+    { id: 'V4', name: 'DeliveryDateValidator', x: 660, y: 690, w: 160, color: C.COR },
+    { id: 'V5', name: 'BonusValidator', x: 835, y: 690, w: 120, color: C.COR },
+    { id: 'V6', name: 'StockValidator', x: 970, y: 690, w: 130, color: C.COR },
+    // ---------- State ----------
+    { id: 'OS', name: 'OrderState', stereo: 'abstract', abstract: true, x: 830, y: 860, w: 250, color: C.STATE, attrs: ['+status, title'], methods: ['+next(ctx): OrderState', '+advance(ctx) / cancel()', '+canCancel() / isFinal()'] },
+    { id: 'S1', name: 'NewState', x: 600, y: 1090, w: 90, color: C.STATE },
+    { id: 'S2', name: 'ConfirmedState', x: 700, y: 1090, w: 115, color: C.STATE },
+    { id: 'S3', name: 'AssemblingState', x: 825, y: 1090, w: 120, color: C.STATE },
+    { id: 'S4', name: 'ReadyState', x: 955, y: 1090, w: 95, color: C.STATE },
+    { id: 'S5', name: 'DeliveringState', x: 1060, y: 1090, w: 115, color: C.STATE },
+    { id: 'S6', name: 'CompletedState', x: 1185, y: 1090, w: 115, color: C.STATE },
+    { id: 'S7', name: 'CancelledState', x: 1310, y: 1090, w: 110, color: C.STATE },
+    // ---------- Strategy + Factory Method ----------
+    { id: 'DSF', name: 'DeliveryStrategyFactory', stereo: 'factory method', x: 1390, y: 70, w: 220, color: C.FM, attrs: ['-registry: Map<code, ctor>'], methods: ['+create(code): DeliveryStrategy', '+all()'] },
+    { id: 'DS', name: 'DeliveryStrategy', stereo: 'interface', x: 1390, y: 260, w: 230, color: C.STRAT, attrs: ['+code, title, requiresAddress'], methods: ['+calculateCost(ctx): number'] },
+    { id: 'DS1', name: 'PickupStrategy', x: 1330, y: 450, w: 120, color: C.STRAT },
+    { id: 'DS2', name: 'StandardCourierStrategy', x: 1460, y: 450, w: 170, color: C.STRAT },
+    { id: 'DS3', name: 'ExpressCourierStrategy', x: 1640, y: 450, w: 165, color: C.STRAT },
+    { id: 'LCF', name: 'LoyaltyCardFactory', stereo: 'factory method', x: 1870, y: 70, w: 230, color: C.FM, methods: ['+create(type): LoyaltyCard', '+all(): LoyaltyCard[]'] },
+    { id: 'LC', name: 'LoyaltyCard', stereo: 'interface', x: 1870, y: 260, w: 250, color: C.STRAT, attrs: ['+type, title, perks'], methods: ['+calculateDiscount(sum, event)', '+calculateBonus(paid)', '+hasFreeDelivery()'] },
+    { id: 'LC1', name: 'BonusCard', x: 1850, y: 470, w: 95, color: C.STRAT },
+    { id: 'LC2', name: 'GoldCard', x: 1955, y: 470, w: 90, color: C.STRAT },
+    { id: 'LC3', name: 'SocialCard', x: 2055, y: 470, w: 95, color: C.STRAT },
+    // ---------- Abstract Factory ----------
+    { id: 'EOF', name: 'EventOfferFactory', stereo: 'interface', x: 2340, y: 70, w: 270, color: C.AF, methods: ['+createPackaging(): PackagingSuggestion', '+createGreeting(): GreetingTemplate', '+createDecor(): DecorSuggestion'] },
+    { id: 'AF1', name: 'WeddingOfferFactory', x: 2240, y: 300, w: 160, color: C.AF },
+    { id: 'AF2', name: 'FuneralOfferFactory', x: 2420, y: 300, w: 160, color: C.AF },
+    { id: 'AF3', name: 'BirthdayOfferFactory', x: 2240, y: 360, w: 160, color: C.AF },
+    { id: 'AF4', name: 'ValentineOfferFactory', x: 2420, y: 360, w: 160, color: C.AF },
+    { id: 'AF5', name: 'Anniversary / UniversalOfferFactory', x: 2290, y: 420, w: 250, color: C.AF },
+    { id: 'PRD', name: 'Packaging · Greeting · Decor', stereo: 'products', x: 2600, y: 300, w: 90, color: C.AF },
+    // ---------- Observer + Singleton ----------
+    { id: 'EB', name: 'EventBus', stereo: 'singleton, subject', x: 1450, y: 640, w: 250, color: SING_OBS, attrs: ['-instance: EventBus {static}', '-listeners: Map<type, Set<fn>>'], methods: ['+getInstance() {static}', '+on(type, listener)', '+register(subscriber)', '+publish(event: DomainEvent)'] },
+    { id: 'DE', name: 'DomainEvent', stereo: 'union type', x: 1780, y: 660, w: 250, color: C.OBS, attrs: ['order.created | order.status_changed', 'order.cancelled | bonus.accrued', 'bouquet.created | promotion.published', 'catalog.changed | card.upgraded'] },
+    { id: 'ES', name: 'EventSubscriber', stereo: 'interface', x: 1480, y: 900, w: 200, color: C.OBS, methods: ['+subscribe(bus: EventBus)'] },
+    { id: 'NS', name: 'NotificationService', x: 1440, y: 1080, w: 220, color: C.OBS, attrs: ['-channels: NotificationChannel[]'], methods: ['+notify(userId, msg)', '+broadcast(msg)'] },
+    { id: 'LS', name: 'LoyaltyService', x: 1690, y: 1080, w: 190, color: C.OBS, methods: ['bonus accrual on completed', 'auto upgrade → gold'] },
+    { id: 'CS', name: 'CatalogService', x: 1910, y: 1080, w: 210, color: C.OBS, methods: ['+list() / get()', '+eventOffer(code)', '+saveBouquet()'] },
+    // ---------- Adapter ----------
+    { id: 'NC', name: 'NotificationChannel', stereo: 'interface', x: 1480, y: 1330, w: 230, color: C.ADAP, methods: ['+supports(user): boolean', '+send(user, msg)'] },
+    { id: 'IA', name: 'InAppChannel', x: 1260, y: 1520, w: 140, color: C.ADAP },
+    { id: 'SA', name: 'SmsChannelAdapter', stereo: 'adapter', x: 1430, y: 1520, w: 170, color: C.ADAP, methods: ['+toE164(phone)'] },
+    { id: 'EA', name: 'EmailChannelAdapter', stereo: 'adapter', x: 1630, y: 1520, w: 180, color: C.ADAP },
+    { id: 'SG', name: 'LegacySmsGateway', stereo: 'adaptee', x: 1430, y: 1700, w: 170, color: C.ADAP, methods: ['+transmit({msisdn, body})'] },
+    { id: 'MC', name: 'SimpleMailClient', stereo: 'adaptee', x: 1630, y: 1700, w: 180, color: C.ADAP, methods: ['+deliver(envelope): Promise'] },
+    // ---------- Template Method ----------
+    { id: 'RP', name: 'Report', stereo: 'abstract', abstract: true, x: 2250, y: 620, w: 300, color: C.TM, methods: ['+generate(params): ReportResult «template»', '#normalizeParams() / validate()', '#query(params) {abstract}', '#transform(raw)  «hook»', '#summarize(rows) «hook»'] },
+    { id: 'R1', name: 'SalesByDayReport', x: 2170, y: 860, w: 150, color: C.TM },
+    { id: 'R2', name: 'TopBouquetsReport', x: 2335, y: 860, w: 150, color: C.TM },
+    { id: 'R3', name: 'SalesByEventReport', x: 2500, y: 860, w: 150, color: C.TM },
+    { id: 'R4', name: 'SalonPerformanceReport', x: 2170, y: 920, w: 170, color: C.TM },
+    { id: 'R5', name: 'LoyaltyReport', x: 2355, y: 920, w: 120, color: C.TM },
+    { id: 'R6', name: 'OrderStatusReport', x: 2490, y: 920, w: 150, color: C.TM },
+    { id: 'RS', name: 'ReportService', x: 2300, y: 1090, w: 200, methods: ['+list()', '+run(code, params)', '+toCsv(result)'] },
+    // ---------- Singleton DB + entities ----------
+    { id: 'DB', name: 'Database', stereo: 'singleton', x: 2250, y: 1330, w: 270, color: C.SING, attrs: ['-instance: Database {static}', '+connection: better-sqlite3'], methods: ['+getInstance() {static}', '+transaction(fn)'] },
+    { id: 'ENT', name: 'Order · OrderItem · User · Bouquet · Flower · Salon · ProductOption · Notification', stereo: 'domain entities', x: 2120, y: 1560, w: 520 },
+    { id: 'AUTH', name: 'AuthService', x: 1960, y: 1330, w: 160, methods: ['+register() / login()', '+verify(token)'] },
+    { id: 'API', name: 'REST controllers (Express routers)', stereo: 'GRASP Controller', x: 1000, y: 1330, w: 230, methods: ['/api/bouquets, /api/orders', '/api/me, /api/admin/*'] },
+  ],
+  edges: [
+    ['FS', 'BC', 'implement'], ['AR', 'BC', 'implement'], ['AR', 'BC', 'aggregate', 'children 0..*', { dx1: 60, dx2: 80 }],
+    ['CB', 'AR', 'depend', 'build()'],
+    ['BP', 'PP', 'implement'], ['PD', 'PP', 'implement'], ['PD', 'PP', 'aggregate', 'wrapped', { dx1: 70, dx2: 90 }],
+    ['D1', 'PD', 'inherit'], ['D2', 'PD', 'inherit'], ['D3', 'PD', 'inherit'], ['D4', 'PD', 'inherit'],
+    ['BP', 'BC', 'assoc', 'bouquet', { dx1: -60, dx2: -90 }],
+    ['BR', 'IBR', 'implement'], ['CP', 'IBR', 'implement'], ['CP', 'BR', 'assoc', 'real'],
+    ['PS', 'CB', 'depend', 'uses'], ['PS', 'PP', 'depend', 'decorateWithOptions()'], ['PS', 'IBR', 'assoc'],
+    ['OF', 'PS', 'assoc', 'pricing'], ['OF', 'OV', 'depend', 'buildCheckoutValidationChain()'], ['OF', 'OS', 'depend', 'stateOf(status)', { dx1: -40 }],
+    ['OF', 'DSF', 'depend', 'create()'], ['OF', 'LCF', 'depend', 'create()', { dy1: 30, ly: -8 }], ['OF', 'EB', 'assoc', 'publish', { dx1: 120 }],
+    ['V1', 'OV', 'inherit'], ['V2', 'OV', 'inherit'], ['V3', 'OV', 'inherit'], ['V4', 'OV', 'inherit'], ['V5', 'OV', 'inherit'], ['V6', 'OV', 'inherit'],
+    ['S1', 'OS', 'inherit'], ['S2', 'OS', 'inherit'], ['S3', 'OS', 'inherit'], ['S4', 'OS', 'inherit'], ['S5', 'OS', 'inherit'], ['S6', 'OS', 'inherit'], ['S7', 'OS', 'inherit'],
+    ['DSF', 'DS', 'depend', 'creates'], ['DS1', 'DS', 'implement'], ['DS2', 'DS', 'implement'], ['DS3', 'DS', 'implement'],
+    ['LCF', 'LC', 'depend', 'creates'], ['LC1', 'LC', 'implement'], ['LC2', 'LC', 'implement'], ['LC3', 'LC', 'implement'],
+    ['AF1', 'EOF', 'implement'], ['AF2', 'EOF', 'implement'], ['AF3', 'EOF', 'implement'], ['AF4', 'EOF', 'implement'], ['AF5', 'EOF', 'implement'],
+    ['AF2', 'PRD', 'depend'],
+    ['EB', 'ES', 'aggregate', 'subscribers 0..*'], ['EB', 'DE', 'depend', 'publishes'],
+    ['NS', 'ES', 'implement'], ['LS', 'ES', 'implement'], ['CS', 'ES', 'implement'],
+    ['NS', 'NC', 'aggregate', 'channels 1..*'],
+    ['CS', 'CP', 'assoc', 'cachedBouquets'], ['CS', 'EOF', 'depend', 'getEventOfferFactory()'],
+    ['IA', 'NC', 'implement'], ['SA', 'NC', 'implement'], ['EA', 'NC', 'implement'],
+    ['SA', 'SG', 'assoc', 'adaptee'], ['EA', 'MC', 'assoc', 'adaptee'],
+    ['R1', 'RP', 'inherit'], ['R2', 'RP', 'inherit'], ['R3', 'RP', 'inherit'], ['R4', 'RP', 'inherit'], ['R5', 'RP', 'inherit'], ['R6', 'RP', 'inherit'],
+    ['RS', 'RP', 'aggregate', 'reports 6'], ['RP', 'DB', 'depend', '', { dx1: 130, dx2: 120 }],
+    ['REPO', 'DB', 'depend', 'getInstance()'], ['BR', 'DB', 'depend', '', { }],
+    ['API', 'OF', 'assoc', '', { dx1: -60 }], ['API', 'CS', 'assoc'], ['API', 'RS', 'assoc'], ['API', 'AUTH', 'assoc'],
+    ['REPO', 'ENT', 'depend', 'maps rows → entities'],
+  ],
+  legend: {
+    x: 2120, y: 1640,
+    items: [
+      [C.SING, 'Singleton'], [C.FM, 'Factory Method'], [C.AF, 'Abstract Factory'], [C.BUILD, 'Builder'],
+      [C.COMP, 'Composite'], [C.DEC, 'Decorator'], [C.FAC, 'Facade'], [C.PROXY, 'Proxy'], [C.ADAP, 'Adapter'],
+      [C.STRAT, 'Strategy'], [C.STATE, 'State'], [C.OBS, 'Observer'], [C.COR, 'Chain of Responsibility'], [C.TM, 'Template Method'],
+    ],
+  },
+});
+</script></body></html>

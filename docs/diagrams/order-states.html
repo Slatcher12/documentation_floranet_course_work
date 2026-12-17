@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="utf-8"><title>FloraNet — стани замовлення</title><link rel="stylesheet" href="uml.css"></head>
+<body><div id="diagram"></div><script src="uml.js"></script>
+<script>
+const S = (id, t, x, y, sub = '') => ({ id, cls: 'state', html: `${t}<div class="small" style="font-weight:400;font-size:11px">${sub}</div>`, x, y, w: 180 });
+renderDiagram({
+  width: 1500, height: 580,
+  title: 'Діаграма станів замовлення (патерн State)',
+  nodes: [
+    { id: 'i', cls: 'dot', x: 30, y: 128, w: 24, h: 24 },
+    S('n', 'Нове (new)', 100, 110, 'NewState'),
+    S('c', 'Підтверджене', 370, 110, 'ConfirmedState'),
+    S('a', 'Збирається', 640, 110, 'AssemblingState'),
+    S('r', 'Готове', 910, 110, 'ReadyState'),
+    S('d', 'Доставляється', 1120, 280, 'DeliveringState'),
+    S('k', 'Виконане', 1300, 110, 'CompletedState'),
+    S('x', 'Скасоване', 215, 380, 'CancelledState'),
+    { id: 'e1', cls: 'dotend', x: 1371, y: 240, w: 28, h: 28 },
+    { id: 'e2', cls: 'dotend', x: 288, y: 500, w: 28, h: 28 },
+    { id: 'note', cls: 'box', x: 520, y: 420, w: 560, color: '#fffde7', html: '<b>Дії при переходах (Observer):</b><br>• кожен перехід → <code>order.status_changed</code> → сповіщення клієнту;<br>• → Виконане: LoyaltyService нараховує бонуси, можливий апгрейд до Gold;<br>• → Скасоване: квіти повертаються на склад, бонуси — на рахунок.' },
+  ],
+  edges: [
+    ['i', 'n', 'flow', 'placeOrder()'],
+    ['n', 'c', 'flow', 'advance()'], ['c', 'a', 'flow', 'advance()'], ['a', 'r', 'flow', 'advance()'],
+    ['r', 'k', 'flow', '[самовивіз] advance()'], ['r', 'd', 'flow', '[доставка]'], ['d', 'k', 'flow', 'advance()'],
+    ['n', 'x', 'flow', 'cancel()'], ['c', 'x', 'flow', 'cancel()'],
+    ['k', 'e1', 'flow'], ['x', 'e2', 'flow'],
+  ],
+});
+</script></body></html>
